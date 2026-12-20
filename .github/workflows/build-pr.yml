@@ -7,9 +7,17 @@ on:
       - develop
       - release
 
+permissions:
+  contents: read
+
 jobs:
-  build-pr:
+  build:
+    name: Build (JDK ${{ matrix.java }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ "8", "11" ]
 
     steps:
       - name: Checkout repository
@@ -19,21 +27,76 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: "corretto"
-          java-version: "8"
+          java-version: ${{ matrix.java }}
           cache: "maven"
 
       - name: Maven Build
-        run: ./mvnw clean package
+        run: ./mvnw -B clean package
 
       - name: Upload coverage reports to Codecov
+        if: matrix.java == '8'
         uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: Zeplinko/java-commons-lang-ext
 
       - name: Upload JAR Artifacts
+        if: matrix.java == '8'
         uses: actions/upload-artifact@v4
         with:
           name: jar-files
           path: |
             target/commons-lang-ext-*.jar
+
+      - name: Upload compiled classes for consumer tests
+        if: matrix.java == '8'
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-classes
+          path: target/classes
+          if-no-files-found: error
+
+  consumer-test:
+    name: Consumer test (JDK ${{ matrix.java }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ "11", "17", "21", "25" ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "corretto"
+          java-version: ${{ matrix.java }}
+          cache: "maven"
+
+      - name: Download the JDK 8-built library classes
+        uses: actions/download-artifact@v4
+        with:
+          name: main-classes
+          path: target/classes
+
+      - name: Compile and run the tests as JDK ${{ matrix.java }} consumer code
+        run: >-
+          ./mvnw -B test
+          -Dmaven.main.skip=true
+          -Dmaven.compiler.testRelease=${{ matrix.java }}
+          -Dspotless.check.skip=true
+          -Djacoco.skip=true
+
+  build-pr:
+    if: always()
+    needs: [ build, consumer-test ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every build and consumer test to pass
+        run: |
+          echo "build=${{ needs.build.result }} consumer-test=${{ needs.consumer-test.result }}"
+          test "${{ needs.build.result }}" = "success"
+          test "${{ needs.consumer-test.result }}" = "success"

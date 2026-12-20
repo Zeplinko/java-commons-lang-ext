@@ -41,7 +41,6 @@ import java.util.function.Supplier;
  * @param <E> the type of the error carried when the outcome is a failure
  *
  */
-@SuppressWarnings("LombokGetterMayBeUsed")
 public abstract class AbstractOutcome<D, E> {
     private final D data;
 

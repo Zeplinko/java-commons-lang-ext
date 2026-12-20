@@ -41,7 +41,8 @@ import java.util.function.Predicate;
  * where {@code E} is not limited to {@code Exception}.
  *
  * <h2>Key Features</h2>
- * <table summary="key combinators in Try">
+ * <table>
+ * <caption>Key combinators in Try</caption>
  * <tr>
  * <th>Method</th>
  * <th>Purpose</th>

@@ -18,7 +18,6 @@ import java.util.function.Function;
  * @param <D> the type of the data returned on success
  * @param <E> the type of the error object returned on failure
  */
-@SuppressWarnings("LombokGetterMayBeUsed")
 public class Result<D, E> extends AbstractOutcome<D, E> {
 
     private Result(D data, E error) {
