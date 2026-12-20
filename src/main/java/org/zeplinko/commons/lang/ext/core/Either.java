@@ -13,7 +13,6 @@ import java.util.function.Function;
  * @param <L> The type of the left value.
  * @param <R> The type of the right value.
  */
-@SuppressWarnings("LombokGetterMayBeUsed")
 public class Either<L, R> {
 
     private final Container<L> left;

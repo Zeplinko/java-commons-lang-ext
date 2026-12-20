@@ -1,8 +1,5 @@
 package org.zeplinko.commons.lang.ext.core;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -20,11 +17,14 @@ import java.util.stream.Stream;
  *
  * @param <T> the type of value
  */
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Nullable<T> {
     private static final Nullable<?> EMPTY = new Nullable<>(null);
 
     private final T value;
+
+    private Nullable(T value) {
+        this.value = value;
+    }
 
     /**
      * Returns a {@code Nullable} with the specified value.

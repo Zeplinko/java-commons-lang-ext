@@ -9,7 +9,6 @@ import java.util.Objects;
  *
  * @param <T> The type of the value stored in the container.
  */
-@SuppressWarnings("LombokGetterMayBeUsed")
 public class Container<T> {
 
     /**

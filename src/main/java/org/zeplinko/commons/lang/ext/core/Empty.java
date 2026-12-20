@@ -1,8 +1,5 @@
 package org.zeplinko.commons.lang.ext.core;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-
 /**
  * A singleton class representing an empty placeholder. This class is used as a
  * substitute for {@link Void} when a non-null placeholder is required.
@@ -32,10 +29,12 @@ import lombok.NoArgsConstructor;
  *
  * @author Shivam&nbsp;Nagpal
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Empty {
     @SuppressWarnings("InstantiationOfUtilityClass")
     private static final Empty INSTANCE = new Empty();
+
+    private Empty() {
+    }
 
     public static Empty getInstance() {
         return Empty.INSTANCE;
